@@ -59,7 +59,9 @@ def _write_root(draft: Path, content: str) -> None:
 
 def test_builder_decision_is_evidence_bound_fallback() -> None:
     assert BUILDER_DECISION["decision"] == "FALLBACK"
-    assert BUILDER_DECISION["adk_version"] == "2.17.1"
+    assessed_version = BUILDER_DECISION["adk_version"]
+    assert assessed_version == "2.7.1"
+    assert all(item.startswith(f"ADK {assessed_version} ") for item in BUILDER_DECISION["evidence"])
     assert BUILDER_DECISION["controlled_surface"] == "project-cli"
     evidence = " ".join(BUILDER_DECISION["evidence"])
     assert "tmp=false" in evidence

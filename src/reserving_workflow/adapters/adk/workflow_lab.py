@@ -30,7 +30,8 @@ DIGEST_ALGORITHM = "sha256-v1"
 
 BUILDER_DECISION: dict[str, Any] = {
     "decision": "FALLBACK",
-    "adk_version": ADK_VERSION,
+    # ADR 0004 records the Builder release assessed, independently of the runtime.
+    "adk_version": "2.7.1",
     "controlled_surface": "project-cli",
     "native_builder_exposed": False,
     "evidence": (
