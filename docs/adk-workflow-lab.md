@@ -1,7 +1,7 @@
 # ADK Workflow Lab
 
 The Phase 4 Workflow Lab is a controlled, declarative draft and Git-review
-preparation surface for `google-adk==2.7.1`. Native ADK Visual Builder is not
+preparation surface for `google-adk==2.17.1`. Native ADK Visual Builder is not
 exposed; the feasibility decision is recorded in
 [ADR 0004](architecture/adr-0004-adk-workflow-lab-builder-fallback.md).
 
@@ -47,13 +47,13 @@ The order is fixed and reported in the validation result:
    stability checks;
 2. safe YAML parsing with duplicate keys and anchors/aliases rejected;
 3. recursive blocked-key and executable-reference checks;
-4. pure-data validation against the byte-for-byte frozen ADK 2.7.1
+4. pure-data validation against the byte-for-byte frozen ADK 2.17.1
    `AgentConfig.json` selected by an allowlisted built-in agent class;
 5. project policy for model, Python FQN, control-plane `tool_id`, Workflow
    Catalog `workflow_id`, Phase 3 capability/workspace/confirmation, and
    Git-only publishing;
 6. a scrubbed, offline subprocess that validates the locked ADK config models,
-   resolves `config_path` relative to each referencing file as ADK 2.7.1 does,
+   resolves `config_path` relative to each referencing file as ADK 2.17.1 does,
    validates a root-reachable acyclic graph with unique agent names, and
    records zero model calls and zero external network calls.
 
@@ -68,7 +68,7 @@ single approved `gemini-2.5-flash` model; ADK defaults are never inherited.
 `confirmation_required` must be YAML boolean `true`; numeric or string values
 that merely compare equal or look truthy are rejected.
 
-The project config surface is closed even when ADK 2.7.1 accepts additional
+The project config surface is closed even when ADK 2.17.1 accepts additional
 fields. Every agent may use only `agent_class`, `name`, `description`, and
 name-only `sub_agents[].config_path` references. `SequentialAgent` and
 `ParallelAgent` add no fields; `LoopAgent` may add a positive integer

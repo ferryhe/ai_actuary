@@ -45,9 +45,9 @@ from reserving_workflow.adapters.adk.local_runtime import (
 from reserving_workflow.runtime.redaction import sanitize_for_runtime
 
 
-SOURCE_INSTALL_HINT = 'pip install -e ".[dev,adk-dev]"'
+SOURCE_INSTALL_HINT = 'uv sync --locked --extra dev --extra adk-dev'
 INSTALLED_INSTALL_HINT = 'pip install "ai-actuary[api,adk-dev]"'
-SUPPORTED_ADK_VERSION = "2.7.1"
+SUPPORTED_ADK_VERSION = "2.17.1"
 
 
 class LauncherError(RuntimeError):
@@ -443,12 +443,8 @@ def startup_failure_details(
 
 
 def validate_adk_runtime() -> str:
-    if (sys.version_info.major, sys.version_info.minor) != (3, 11):
-        raise LauncherError(
-            f"ADK Developer Web is pinned for Python 3.11; current Python is "
-            f"{sys.version_info.major}.{sys.version_info.minor}. Create a Python 3.11 "
-            f"environment and run: {install_hint()}"
-        )
+    if sys.version_info[:2] < (3, 13):
+        raise LauncherError(f"ADK Developer Web requires Python 3.13 or newer. Run: {install_hint()}")
     if find_adk_spec() is None:
         raise LauncherError(f"ADK Developer Web is not installed. Run: {install_hint()}")
     installed_adk_version = adk_distribution_version()

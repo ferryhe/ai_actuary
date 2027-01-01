@@ -31,13 +31,14 @@ from the deterministic core, and the console remains the operating surface.
 
 ## 2. Prerequisites and install
 
-- Python **3.11** (ADK Developer Web is pinned for 3.11)
-- `google-adk==2.7.1`
+- Python **3.14** for development, **3.13** minimum, and uv
+- `google-adk==2.17.1`
 - an `adk` executable next to the interpreter (or on `PATH`)
 
 ```bash
-pip install -e '.[dev,adk-dev]'
-python -c "import importlib.metadata as m; print(m.version('google-adk'))"   # must print 2.7.1
+uv sync --locked --extra dev --extra adk-dev
+. .venv/bin/activate
+python -c "import importlib.metadata as m; print(m.version('google-adk'))"   # must print 2.17.1
 ```
 
 Without these the launcher still starts the API/console and reports the ADK
@@ -158,8 +159,8 @@ browser smoke test when no model credential is available.
 
 | Symptom | Check |
 | --- | --- |
-| ADK component "unavailable" | `google-adk==2.7.1` installed on Python 3.11, `adk` executable present |
-| `incompatible_adk` | reinstall with `pip install -e '.[dev,adk-dev]'` |
+| ADK component "unavailable" | `google-adk==2.17.1` installed on Python 3.13 or 3.14, `adk` executable present |
+| `incompatible_adk` | reinstall with `uv sync --locked --extra dev --extra adk-dev` |
 | port conflict | launcher refuses occupied ports; pass `--adk-port` |
 | agent has no working model | set the matching key for `AI_ACTUARY_ADK_MODEL` |
 | want evidence of what happened | `tmp/local-workbench-diagnostics/launcher.jsonl`, `tmp/adk_work/state/...` |

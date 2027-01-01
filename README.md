@@ -116,14 +116,18 @@ Archived material is under `docs/archive/` and is retained for history only.
 
 ## Install
 
-Use Python 3.11+.
+Use Python 3.14 for development. Python 3.13 is the minimum, and CI tests both
+versions. Install uv and use the committed `uv.lock`. Run commands in the
+activated environment (PowerShell uses `.\.venv\Scripts\Activate.ps1`) or
+prefix them with `uv run --no-sync` after syncing the desired extras.
 
 ```bash
 git clone git@github.com:ferryhe/ai_actuary.git
 cd ai_actuary
-python -m venv .venv
+uv sync --locked --extra dev
 . .venv/bin/activate
-pip install -e '.[dev]'
+ruff check .
+# ruff format path/to/changed_file.py
 ```
 
 For governed OpenAI planner paths, provide `OPENAI_API_KEY` through your local `.env` or shell. Do not commit secrets.
@@ -132,7 +136,7 @@ For governed OpenAI planner paths, provide `OPENAI_API_KEY` through your local `
 set -a && [ -f ./.env ] && . ./.env && set +a
 ```
 
-For API-only usage, `pip install -e '.[api]'` is enough; `dev` includes API dependencies and pytest.
+For API-only usage, `uv sync --locked --extra api` is enough; `dev` includes API dependencies and pytest.
 
 ---
 
@@ -144,14 +148,14 @@ secrets are generated and injected into the two child environments without
 being exposed in the browser:
 
 ```bash
-pip install -e '.[dev,adk-dev]'
+uv sync --locked --extra dev --extra adk-dev
 python scripts/run_local_workbench.py
 ```
 
 For API-only local work in an environment without Google ADK:
 
 ```bash
-pip install -e '.[dev]'
+uv sync --locked --extra dev
 python scripts/run_local_workbench.py --disable-adk --smoke
 ```
 
@@ -176,11 +180,11 @@ The console can create runs, poll background events, inspect artifacts, view rev
 
 The optional Google ADK Developer Web is a local development surface. It is
 not installed by the default `dev` extra and is not part of the control-plane
-runtime. Use Python 3.11 and install the independently pinned ADK extra:
+runtime. Use Python 3.14 and install the independently pinned ADK extra:
 
 ```bash
-pip install -e '.[dev,adk-dev]'
-adk --version  # pinned: 2.7.1
+uv sync --locked --extra dev --extra adk-dev
+adk --version  # pinned: 2.17.1
 python scripts/run_local_workbench.py
 ```
 
@@ -248,7 +252,7 @@ Developer Web do not require credentials; chatting with it requires a Gemini
 Developer API credential, for example local `GOOGLE_API_KEY` with
 `GOOGLE_GENAI_USE_VERTEXAI=FALSE`. Do not commit credentials.
 
-Compatibility is pinned to `google-adk==2.7.1` on Python 3.11. The code-first
+Compatibility is pinned to `google-adk==2.17.1` on Python 3.13 or 3.14. The code-first
 app loads through ADK app-info and build-graph endpoints, and the local
 workbench keeps ADK sessions, traces, artifacts, and diagnostics under ignored
 launcher-owned state directories with owner-private permissions/ACLs. Visual
@@ -269,7 +273,7 @@ transport and route classification are frozen in
 
 ## ADK Workflow Lab (Phase 4)
 
-The Workflow Lab validates isolated declarative ADK 2.7.1 drafts and exports a
+The Workflow Lab validates isolated declarative ADK 2.17.1 drafts and exports a
 deterministic candidate snapshot plus reviewable no-index patch:
 
 ```bash

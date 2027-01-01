@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from importlib import resources
 from pathlib import Path
 
 import pytest
@@ -58,7 +59,7 @@ def _write_root(draft: Path, content: str) -> None:
 
 def test_builder_decision_is_evidence_bound_fallback() -> None:
     assert BUILDER_DECISION["decision"] == "FALLBACK"
-    assert BUILDER_DECISION["adk_version"] == "2.7.1"
+    assert BUILDER_DECISION["adk_version"] == "2.17.1"
     assert BUILDER_DECISION["controlled_surface"] == "project-cli"
     evidence = " ".join(BUILDER_DECISION["evidence"])
     assert "tmp=false" in evidence
@@ -70,13 +71,16 @@ def test_builder_decision_is_evidence_bound_fallback() -> None:
 def test_frozen_schema_is_local_locked_and_has_no_network_refs() -> None:
     schema_bytes, schema = load_frozen_agent_config_schema()
 
-    assert ADK_VERSION == "2.7.1"
+    assert ADK_VERSION == "2.17.1"
+    assert schema_bytes == resources.files("google.adk.agents").joinpath(
+        "config_schemas", "AgentConfig.json"
+    ).read_bytes()
     assert len(schema_bytes) > 100_000
     assert schema["title"] == "AgentConfig"
     assert all(ref.startswith("#/") for ref in _all_refs(schema))
 
 
-def test_executable_reference_inventory_covers_the_adk_2_7_1_surface() -> None:
+def test_executable_reference_inventory_covers_the_adk_2_17_1_surface() -> None:
     assert set(EXECUTABLE_REFERENCE_FIELDS) == {
         "agent_class",
         "sub_agents[].config_path",
@@ -588,7 +592,7 @@ def test_contract_probe_is_model_free_offline_and_uses_isolated_snapshot(
         "project_policy",
         "isolated_contract",
     )
-    assert report.adk_version == "2.7.1"
+    assert report.adk_version == "2.17.1"
     assert report.model_calls == 0
     assert report.external_network_calls == 0
     assert report.contract_agent_class == "SequentialAgent"

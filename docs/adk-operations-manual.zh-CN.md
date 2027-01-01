@@ -27,13 +27,14 @@ ADK agent 刻意不是第二个真相来源：数字仍然来自确定性核心�
 
 ## 2. 前置条件与安装
 
-- Python **3.11**（ADK Developer Web 固定要求 3.11）
-- `google-adk==2.7.1`
+- Python **3.14**（最低支持 **3.13**）和 uv
+- `google-adk==2.17.1`
 - 解释器旁存在 `adk` 可执行文件（或在 `PATH` 上）
 
 ```bash
-pip install -e '.[dev,adk-dev]'
-python -c "import importlib.metadata as m; print(m.version('google-adk'))"   # 必须输出 2.7.1
+uv sync --locked --extra dev --extra adk-dev
+. .venv/bin/activate
+python -c "import importlib.metadata as m; print(m.version('google-adk'))"   # 必须输出 2.17.1
 ```
 
 缺少这些依赖时，启动器仍会启动 API/控制台，只是把 ADK 组件标记为不可用，不会悄悄降级操作面。
@@ -140,8 +141,8 @@ agent 只能依据工具证据回答。若请求超出批准范围，它应当�
 
 | 现象 | 检查 |
 | --- | --- |
-| ADK 组件显示不可用 | Python 3.11 上安装了 `google-adk==2.7.1`，且存在 `adk` 可执行文件 |
-| `incompatible_adk` | 用 `pip install -e '.[dev,adk-dev]'` 重新安装 |
+| ADK 组件显示不可用 | Python 3.14 上安装了 `google-adk==2.17.1`，且存在 `adk` 可执行文件 |
+| `incompatible_adk` | 用 `uv sync --locked --extra dev --extra adk-dev` 重新安装 |
 | 端口冲突 | 启动器会拒绝被占用的端口；用 `--adk-port` 换端口 |
 | agent 没有可用模型 | 按 `AI_ACTUARY_ADK_MODEL` 设置对应的 API key |
 | 需要留存证据 | 查看 `tmp/local-workbench-diagnostics/launcher.jsonl`、`tmp/adk_work/state/...` |

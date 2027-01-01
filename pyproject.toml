@@ -6,11 +6,13 @@ build-backend = "setuptools.build_meta"
 name = "ai-actuary"
 version = "0.1.0"
 description = "AI Actuary project skeleton with CAS Core, OpenAI Planner, and Hermes Workers"
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 dependencies = [
   "pydantic>=2.7,<3",
   "httpx>=0.27,<1",
   "chainladder>=0.9,<1",
+  # Keep sparse from resolving a legacy Numba sdist without Python 3.14 support.
+  "numba>=0.63",
   "openai-agents>=0.2,<1",
   "polars>=1.40,<2",
 ]
@@ -22,12 +24,13 @@ api = [
 ]
 dev = [
   "pytest>=8,<9",
+  "ruff>=0.14",
   "httpx>=0.27,<1",
   "fastapi>=0.115,<1",
   "uvicorn[standard]>=0.30,<1",
 ]
 adk-dev = [
-  "google-adk==2.7.1; python_version == '3.11'",
+  "google-adk==2.17.1",
 ]
 browser-smoke = [
   "playwright==1.59.0",
@@ -50,3 +53,11 @@ include = ["reserving_workflow*", "developer_workflows*", "workflows"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+extend-exclude = ["references"]
+
+[tool.ruff.lint]
+select = ["E9", "F"]

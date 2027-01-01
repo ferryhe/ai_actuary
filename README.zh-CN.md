@@ -61,14 +61,16 @@ reviewer 只要求是 OpenAI 兼容端点，因此**规划与审阅可以同时�
 
 ## 安装
 
-要求 Python 3.11+：
+开发使用 Python 3.14，最低支持 3.13，CI 覆盖两个版本。安装 uv 后按 `uv.lock` 同步环境。
+PowerShell 用 `.\.venv\Scripts\Activate.ps1` 激活，也可在同步后用 `uv run --no-sync` 执行命令。
 
 ```bash
 git clone git@github.com:ferryhe/ai_actuary.git
 cd ai_actuary
-python -m venv .venv
+uv sync --locked --extra dev
 . .venv/bin/activate
-pip install -e '.[dev]'
+ruff check .
+# ruff format path/to/changed_file.py
 ```
 
 把 `.env.sample` 复制为 `.env` 并填入需要的密钥（不要提交 `.env`）：
@@ -77,13 +79,16 @@ pip install -e '.[dev]'
 Copy-Item .env.sample .env
 ```
 
-只用 API 的话 `pip install -e '.[api]'` 即可；`dev` 额外包含 pytest 等开发依赖。
+只用 API 的话 `uv sync --locked --extra api` 即可；`dev` 额外包含 pytest 等开发依赖。
 
 ---
 
 ## 快速开始
 
+双界面使用可选依赖 `google-adk==2.17.1`。只启动控制台时，保留默认开发环境并加上 `--disable-adk`。
+
 ```bash
+uv sync --locked --extra dev --extra adk-dev
 python scripts/run_local_workbench.py
 ```
 

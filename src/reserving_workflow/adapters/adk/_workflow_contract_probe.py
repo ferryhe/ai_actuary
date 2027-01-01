@@ -1,4 +1,4 @@
-"""Isolated, offline ADK 2.7.1 pure-config contract probe."""
+"""Isolated, offline ADK 2.17.1 pure-config contract probe."""
 
 from __future__ import annotations
 

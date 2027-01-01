@@ -26,7 +26,7 @@ RESOURCE_CHECKS: tuple[ResourceCheck, ...] = (
     ResourceCheck(
         "adk_agent_schema",
         "reserving_workflow.adapters.adk",
-        "data/AgentConfig-2.7.1.json",
+        "data/AgentConfig-2.17.1.json",
     ),
     ResourceCheck(
         "workflow_lab_example",

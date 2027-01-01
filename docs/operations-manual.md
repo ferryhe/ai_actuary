@@ -27,9 +27,9 @@ call never changes a run status.
 ## 2. Install and start
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
-pip install -e '.[dev]'
-Copy-Item .env.sample .env        # PowerShell (or: cp .env.sample .env)
+uv sync --locked --extra dev --extra adk-dev
+. .venv/bin/activate
+test -f .env || cp .env.sample .env
 python scripts/run_local_workbench.py
 ```
 

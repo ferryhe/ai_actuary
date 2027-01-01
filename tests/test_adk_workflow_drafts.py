@@ -447,6 +447,29 @@ def test_parent_directory_swap_is_detected_with_fault_injection(tmp_path: Path) 
     assert caught.value.code == "entry_replaced"
 
 
+@pytest.mark.skipif(os.name != "nt", reason="Windows path and handle identity")
+def test_windows_handle_and_path_agree_after_edit(tmp_path: Path) -> None:
+    path = tmp_path / "edited.yaml"
+    path.write_bytes(b"initial")
+    os.utime(path, (1700000000, 1700000000))
+    with path.open("rb") as stream:
+        by_handle = os.fstat(stream.fileno())
+        by_path = path.lstat()
+        identity = workflow_lab_module._PathIdentity.from_stat
+        assert identity(by_handle) == identity(by_path)
+        stable = source_integrity_module._stable_identity
+        assert stable(by_handle) == stable(by_path)
+    handle = workflow_lab_module._open_windows_directory_handle(tmp_path)
+    try:
+        directory = tmp_path.lstat()
+        assert source_integrity_module._windows_directory_handle_identity(handle)[:2] == (
+            directory.st_dev,
+            directory.st_ino,
+        )
+    finally:
+        workflow_lab_module._close_windows_handle(handle)
+
+
 def test_nested_directory_swap_is_detected_even_when_file_identity_is_retained(
     tmp_path: Path,
 ) -> None:
@@ -1671,7 +1694,7 @@ def test_installed_mode_materializes_versioned_read_only_published_resources(
     materialized = lab.materialize_published_workflows()
 
     assert materialized.is_dir()
-    assert "2.7.1" in materialized.name
+    assert "2.17.1" in materialized.name
     assert (materialized / "workflow_lab_example" / "root_agent.yaml").is_file()
     declarative_resources = {
         path.relative_to(materialized).as_posix()

@@ -101,7 +101,7 @@ def _load_launcher_module() -> Any:
     return workbench_launcher
 
 
-def test_adk_is_a_python311_only_optional_extra() -> None:
+def test_adk_is_an_optional_extra_on_all_supported_versions() -> None:
     metadata = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     project = metadata["project"]
     optional = project["optional-dependencies"]
@@ -109,9 +109,8 @@ def test_adk_is_a_python311_only_optional_extra() -> None:
     assert all("google-adk" not in dependency for dependency in project["dependencies"])
     assert all("google-adk" not in dependency for dependency in optional["api"])
     assert all("google-adk" not in dependency for dependency in optional["dev"])
-    assert optional["adk-dev"] == [
-        "google-adk==2.7.1; python_version == '3.11'",
-    ]
+    assert project["requires-python"] == ">=3.13"
+    assert optional["adk-dev"] == ["google-adk==2.17.1"]
 
 
 def test_importing_control_plane_does_not_import_google_adk() -> None:
@@ -326,10 +325,9 @@ def test_launcher_diagnostics_include_versions_components_and_exit_codes(tmp_pat
 
 def test_runtime_requirement_error_explains_missing_extra(monkeypatch: pytest.MonkeyPatch) -> None:
     launcher = _load_launcher_module()
-    monkeypatch.setattr(launcher.sys, "version_info", SimpleNamespace(major=3, minor=11))
     monkeypatch.setattr(launcher, "find_adk_spec", lambda: None)
 
-    with pytest.raises(launcher.LauncherError, match=r"\[dev,adk-dev\]"):
+    with pytest.raises(launcher.LauncherError, match="uv sync --locked --extra dev --extra adk-dev"):
         launcher.validate_adk_runtime()
 
 
@@ -337,13 +335,12 @@ def test_runtime_requirement_rejects_incompatible_adk_version(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     launcher = _load_launcher_module()
-    monkeypatch.setattr(launcher.sys, "version_info", SimpleNamespace(major=3, minor=11))
     monkeypatch.setattr(launcher, "find_adk_spec", lambda: object())
     monkeypatch.setattr(launcher, "adk_distribution_version", lambda: "2.7.0")
     monkeypatch.setattr(launcher.shutil, "which", lambda name: "adk" if name == "adk" else None)
     monkeypatch.setattr(launcher.Path, "is_file", lambda _self: False)
 
-    with pytest.raises(launcher.LauncherError, match="google-adk==2.7.1"):
+    with pytest.raises(launcher.LauncherError, match="google-adk==2.17.1"):
         launcher.validate_adk_runtime()
 
 
@@ -558,9 +555,9 @@ def test_runtime_requirement_error_explains_python_constraint(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     launcher = _load_launcher_module()
-    monkeypatch.setattr(launcher.sys, "version_info", SimpleNamespace(major=3, minor=12))
+    monkeypatch.setattr(launcher, "sys", SimpleNamespace(version_info=(3, 12)))
 
-    with pytest.raises(launcher.LauncherError, match="Python 3.11"):
+    with pytest.raises(launcher.LauncherError, match=r"Python 3\.13"):
         launcher.validate_adk_runtime()
 
 
@@ -1044,8 +1041,8 @@ def _windows_process_is_running(pid: int) -> bool:
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows Job Object integration test")
 @pytest.mark.skipif(
-    sys.version_info[:2] != (3, 11) or not _google_adk_available(),
-    reason="requires the Python 3.11 adk-dev environment",
+    not _google_adk_available(),
+    reason="requires the adk-dev extra",
 )
 def test_forced_launcher_termination_releases_both_servers() -> None:
     control_plane_port = _unused_loopback_port()
@@ -1113,8 +1110,8 @@ def test_forced_launcher_termination_releases_both_servers() -> None:
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows Job Object integration test")
 @pytest.mark.skipif(
-    sys.version_info[:2] != (3, 11) or not _google_adk_available(),
-    reason="requires the Python 3.11 adk-dev environment",
+    not _google_adk_available(),
+    reason="requires the adk-dev extra",
 )
 def test_parent_death_during_first_popen_still_kills_inherited_child(
     tmp_path: Path,
