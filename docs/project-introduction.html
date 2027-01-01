@@ -96,20 +96,17 @@
       <h2>安装与启动</h2>
       <div class="split">
         <div>
-          <h3>安装依赖</h3>
+          <h3>安装依赖（Python 3.14，最低 3.13）</h3>
           <pre><code>git clone git@github.com:ferryhe/ai_actuary.git
 cd ai_actuary
-python -m venv .venv
-. .venv/bin/activate
-pip install -e '.[dev]'</code></pre>
+uv sync --locked --extra dev
+. .venv/bin/activate</code></pre>
           <p>如果要运行 governed OpenAI planner 路径，需要在本地 shell 或 <code>.env</code> 中提供 <code>OPENAI_API_KEY</code>，不要提交任何密钥。</p>
           <pre><code>set -a && [ -f ./.env ] && . ./.env && set +a</code></pre>
         </div>
         <div>
           <h3>启动控制面和 Console</h3>
-          <pre><code>python -m uvicorn \
-  'reserving_workflow.api.app:create_app' \
-  --factory --host 127.0.0.1 --port 8000</code></pre>
+          <pre><code>python scripts/run_local_workbench.py --disable-adk</code></pre>
           <pre><code>curl http://127.0.0.1:8000/health
 curl http://127.0.0.1:8000/health/preflight</code></pre>
           <p>浏览器打开：<code>http://127.0.0.1:8000/console</code></p>

@@ -24,18 +24,19 @@ to hardcoded `8001`.
 
 ## Source checkout quickstart
 
-Use Python 3.11 for the ADK surface:
+Use Python 3.14 for the ADK surface:
 
 ```bash
-pip install -e '.[dev,adk-dev]'
+uv sync --locked --extra dev --extra adk-dev
+. .venv/bin/activate
 python scripts/run_local_workbench.py
 ```
 
 For API-only work in an environment without `google.adk`, run:
 
 ```bash
-pip install -e '.[dev]'
-python scripts/run_local_workbench.py --disable-adk --smoke
+uv sync --locked --extra dev
+uv run --no-sync python scripts/run_local_workbench.py --disable-adk --smoke
 ```
 
 The launcher prints the actual Operator Console URL, the actual ADK URL or
@@ -54,7 +55,7 @@ ai-actuary-cleanup --repo-root . --execute
 
 Profile A installs `ai-actuary[api]` and must not import or require
 `google.adk`. Profile B installs `ai-actuary[api,adk-dev,browser-smoke]` in a
-disposable Python 3.11 environment and verifies the full two-UI ADK path.
+disposable Python 3.14 environment and verifies the full two-UI ADK path.
 
 Set `PYTHONNOUSERSITE=1` and clear `PYTHONPATH` for installed-wheel drills so
 imports prove they come from the venv `site-packages`, not from a source
@@ -65,7 +66,8 @@ checkout.
 Run API-only browser smoke from a source checkout:
 
 ```bash
-pip install -e '.[dev,browser-smoke]'
+uv sync --locked --extra dev --extra browser-smoke
+. .venv/bin/activate
 python -m playwright install chromium
 python scripts/browser_smoke_local_workbench.py --disable-adk
 ```
@@ -285,7 +287,7 @@ Disable/uninstall and incompatible-ADK procedures:
 C:/Project/ai_actuary_issue40_upgrade/.venv/Scripts/python -m reserving_workflow.cli.local_workbench --disable-adk --smoke --api-port 8123 --adk-port 8124
 C:/Project/ai_actuary_issue40_upgrade/.venv/Scripts/python -m pip uninstall -y google-adk
 C:/Project/ai_actuary_issue40_upgrade/.venv/Scripts/python -m reserving_workflow.cli.local_workbench --smoke
-C:/Project/ai_actuary_issue40_upgrade/.venv/Scripts/python -m pip install --force-reinstall "google-adk!=2.7.1"
+C:/Project/ai_actuary_issue40_upgrade/.venv/Scripts/python -m pip install --force-reinstall "google-adk!=2.17.1"
 C:/Project/ai_actuary_issue40_upgrade/.venv/Scripts/python -m reserving_workflow.cli.local_workbench --smoke
 ```
 

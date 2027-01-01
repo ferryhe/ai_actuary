@@ -1,6 +1,5 @@
 """Planner-side agent definitions for the minimal governed OpenAI workflow."""
 
-from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 import importlib.util

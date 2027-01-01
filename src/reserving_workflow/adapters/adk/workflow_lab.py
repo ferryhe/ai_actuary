@@ -23,14 +23,15 @@ from typing import Any, Self
 
 import yaml
 
-ADK_VERSION = "2.7.1"
-SCHEMA_SHA256 = "871465ebce420115d47af916451d9d36eae97dc3f67a4c3d6c1837c2dc9a2b59"
+ADK_VERSION = "2.17.1"
+SCHEMA_SHA256 = "e665d304b105331e7eb6cdb2a28cd5675f118bcf5e29b35a4fb5a302e7eed1fa"
 EXPORTER_VERSION = "ai-actuary-workflow-export-v1"
 DIGEST_ALGORITHM = "sha256-v1"
 
 BUILDER_DECISION: dict[str, Any] = {
     "decision": "FALLBACK",
-    "adk_version": ADK_VERSION,
+    # ADR 0004 records the Builder release assessed, independently of the runtime.
+    "adk_version": "2.7.1",
     "controlled_surface": "project-cli",
     "native_builder_exposed": False,
     "evidence": (
@@ -286,7 +287,8 @@ class _PathIdentity:
             mode=int(value.st_mode),
             links=int(value.st_nlink),
             mtime_ns=int(value.st_mtime_ns),
-            ctime_ns=int(value.st_ctime_ns),
+            # On Windows stat and fstat expose different ctime values for the same file.
+            ctime_ns=int(value.st_birthtime_ns if os.name == "nt" else value.st_ctime_ns),
         )
 
 
@@ -1173,17 +1175,17 @@ _UniqueSafeLoader.add_constructor(
 
 
 def load_frozen_agent_config_schema() -> tuple[bytes, dict[str, Any]]:
-    """Load the byte-for-byte frozen ADK 2.7.1 AgentConfig schema."""
+    """Load the byte-for-byte frozen ADK 2.17.1 AgentConfig schema."""
 
     schema_path = resources.files("reserving_workflow.adapters.adk").joinpath(
-        "data", "AgentConfig-2.7.1.json"
+        "data", "AgentConfig-2.17.1.json"
     )
     schema_bytes = schema_path.read_bytes()
     digest = hashlib.sha256(schema_bytes).hexdigest()
     if digest != SCHEMA_SHA256:
         raise WorkflowLabError(
             "schema_digest_mismatch",
-            "The packaged ADK AgentConfig schema does not match the frozen 2.7.1 digest.",
+            "The packaged ADK AgentConfig schema does not match the frozen 2.17.1 digest.",
             stage="adk_schema",
         )
     schema = json.loads(schema_bytes)
@@ -2070,7 +2072,7 @@ class WorkflowLab:
         except ImportError as exc:
             raise WorkflowLabError(
                 "adk_validation_dependencies_missing",
-                'Install Python 3.11 dependencies with ".[adk-dev]".',
+                'Install the adk-dev extra for Python 3.13 or newer.',
                 stage="adk_schema",
             ) from exc
         for filename, data in parsed.items():
@@ -2087,7 +2089,7 @@ class WorkflowLab:
                 location = ".".join(str(part) for part in errors[0].path) or "<root>"
                 raise WorkflowLabError(
                     "schema_invalid",
-                    f"ADK 2.7.1 schema rejected {filename} at {location}: {errors[0].message}",
+                    f"ADK 2.17.1 schema rejected {filename} at {location}: {errors[0].message}",
                     stage="adk_schema",
                 )
 
@@ -3749,12 +3751,9 @@ def _windows_object_handle_identity(
             "Unable to verify a pinned Windows directory file ID.",
             stage="export",
         )
-    file_index = (int(legacy.FileIndexHigh) << 32) | int(legacy.FileIndexLow)
-    return (
-        int(legacy.VolumeSerialNumber),
-        file_index,
-        bytes(file_id.FileId.Identifier),
-    )
+    # Python 3.13+ stat uses the full volume serial and 128-bit FILE_ID_INFO.
+    identifier = bytes(file_id.FileId.Identifier)
+    return int(file_id.VolumeSerialNumber), int.from_bytes(identifier, "little"), identifier
 
 
 def _windows_directory_handle_identity(handle: int) -> tuple[int, int, bytes]:

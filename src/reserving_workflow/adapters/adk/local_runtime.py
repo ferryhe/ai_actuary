@@ -134,7 +134,6 @@ def secure_sensitive_file(path: Path) -> dict[str, object]:
 def _set_windows_private_acl(path: Path, *, tree: bool) -> None:
     identity = _current_windows_identity()
     sid = identity["sid"]
-    rights = "(OI)(CI)F" if tree else "F"
     allowed = _allowed_windows_principals(identity)
     targets = [path]
     if tree and path.is_dir():

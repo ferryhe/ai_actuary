@@ -23,7 +23,7 @@ from reserving_workflow.adapters.adk.local_runtime import (
 from reserving_workflow.cli.workbench_launcher import LauncherError, run_workbench
 
 INSTALL_HINT = 'pip install "ai-actuary[api,adk-dev]"'
-SUPPORTED_ADK_VERSION = "2.7.1"
+SUPPORTED_ADK_VERSION = "2.17.1"
 
 
 class WorkbenchCliError(RuntimeError):

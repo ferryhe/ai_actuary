@@ -498,7 +498,6 @@ def _run_playwright_checks(
     responses: list[dict[str, Any]] = []
     screenshot_path = evidence_dir / "operator_console.png"
     adk_screenshot_path = evidence_dir / "adk_developer_web.png"
-    adk_post_run_screenshot_path = evidence_dir / "adk_developer_web_post_run.png"
     trace_path = evidence_dir / "trace.zip"
     raw_trace_path = evidence_dir / "trace.raw.zip"
     browser_version = "unknown"

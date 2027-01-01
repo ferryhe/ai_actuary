@@ -140,7 +140,7 @@ def test_replay_case_from_manifest_resolves_relative_artifact_paths(tmp_path):
         capture_output=True,
         text=True,
         check=False,
-        cwd="/tmp",
+        cwd=tmp_path,
     )
 
     assert proc.returncode == 0

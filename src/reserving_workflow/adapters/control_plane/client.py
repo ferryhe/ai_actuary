@@ -495,7 +495,7 @@ class ReadOnlyControlPlaneClient:
                 code="invalid_json",
                 message="Control plane response was not valid JSON.",
             ) from exc
-        if _contains_non_finite_number(payload):
+        if _has_invalid_json_value(payload):
             raise ControlPlaneContractError(
                 code="invalid_json",
                 message="Control plane response was not valid JSON.",
@@ -844,16 +844,19 @@ def _reject_json_constant(value: str) -> None:
     raise ValueError(f"non-standard JSON constant: {value}")
 
 
-def _contains_non_finite_number(payload: Any) -> bool:
-    stack = [payload]
+def _has_invalid_json_value(payload: Any) -> bool:
+    # JSON decoder recursion limits vary across Python versions and platforms.
+    stack = [(payload, 0)]
     while stack:
-        value = stack.pop()
+        value, depth = stack.pop()
+        if depth > 1_000:
+            return True
         if isinstance(value, float) and not math.isfinite(value):
             return True
         if isinstance(value, dict):
-            stack.extend(value.values())
+            stack.extend((child, depth + 1) for child in value.values())
         elif isinstance(value, list):
-            stack.extend(value)
+            stack.extend((child, depth + 1) for child in value)
     return False
 
 

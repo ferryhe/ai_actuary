@@ -16,6 +16,7 @@ from .workflow_lab import (
     _close_windows_handle,
     _open_pinned_input,
     _open_windows_directory_handle,
+    _windows_directory_handle_identity as _workflow_directory_identity,
 )
 
 
@@ -423,92 +424,11 @@ def _directory_identity(metadata: os.stat_result) -> tuple[int, int, int, int]:
     )
 
 
-_WINDOWS_IDENTITY_API: tuple[Any, Any, type[Any], type[Any]] | None = None
-
-
-def _windows_identity_api() -> tuple[Any, Any, type[Any], type[Any]]:
-    import ctypes
-    from ctypes import wintypes
-
-    global _WINDOWS_IDENTITY_API
-    if _WINDOWS_IDENTITY_API is not None:
-        return _WINDOWS_IDENTITY_API
-
-    class _ByHandleFileInformation(ctypes.Structure):
-        _fields_ = [
-            ("FileAttributes", wintypes.DWORD),
-            ("CreationTimeLow", wintypes.DWORD),
-            ("CreationTimeHigh", wintypes.DWORD),
-            ("LastAccessTimeLow", wintypes.DWORD),
-            ("LastAccessTimeHigh", wintypes.DWORD),
-            ("LastWriteTimeLow", wintypes.DWORD),
-            ("LastWriteTimeHigh", wintypes.DWORD),
-            ("VolumeSerialNumber", wintypes.DWORD),
-            ("FileSizeHigh", wintypes.DWORD),
-            ("FileSizeLow", wintypes.DWORD),
-            ("NumberOfLinks", wintypes.DWORD),
-            ("FileIndexHigh", wintypes.DWORD),
-            ("FileIndexLow", wintypes.DWORD),
-        ]
-
-    class _FileId128(ctypes.Structure):
-        _fields_ = [("Identifier", ctypes.c_ubyte * 16)]
-
-    class _FileIdInfo(ctypes.Structure):
-        _fields_ = [
-            ("VolumeSerialNumber", ctypes.c_ulonglong),
-            ("FileId", _FileId128),
-        ]
-
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-    get_legacy = kernel32.GetFileInformationByHandle
-    get_legacy.argtypes = [
-        wintypes.HANDLE,
-        ctypes.POINTER(_ByHandleFileInformation),
-    ]
-    get_legacy.restype = wintypes.BOOL
-    get_extended = kernel32.GetFileInformationByHandleEx
-    get_extended.argtypes = [
-        wintypes.HANDLE,
-        ctypes.c_int,
-        wintypes.LPVOID,
-        wintypes.DWORD,
-    ]
-    get_extended.restype = wintypes.BOOL
-    _WINDOWS_IDENTITY_API = (
-        get_legacy,
-        get_extended,
-        _ByHandleFileInformation,
-        _FileIdInfo,
-    )
-    return _WINDOWS_IDENTITY_API
-
-
 def _windows_directory_handle_identity(handle: int) -> tuple[int, int, bytes]:
-    import ctypes
-    from ctypes import wintypes
-
-    get_legacy, get_extended, legacy_type, file_id_type = _windows_identity_api()
-    legacy = legacy_type()
-    if not get_legacy(wintypes.HANDLE(handle), ctypes.byref(legacy)):
-        raise _state_race("Windows directory handle")
-    if not legacy.FileAttributes & 0x10 or legacy.FileAttributes & 0x400:
-        raise _state_race("Windows directory handle")
-
-    file_id = file_id_type()
-    if not get_extended(
-        wintypes.HANDLE(handle),
-        18,
-        ctypes.byref(file_id),
-        ctypes.sizeof(file_id),
-    ):
-        raise _state_race("Windows directory handle")
-    file_index = (int(legacy.FileIndexHigh) << 32) | int(legacy.FileIndexLow)
-    return (
-        int(legacy.VolumeSerialNumber),
-        file_index,
-        bytes(file_id.FileId.Identifier),
-    )
+    try:
+        return _workflow_directory_identity(handle)
+    except WorkflowLabError as exc:
+        raise _state_race("Windows directory handle") from exc
 
 
 def _open_windows_integrity_directory(
@@ -804,7 +724,7 @@ def _stable_identity(metadata: os.stat_result) -> tuple[int, ...]:
         int(metadata.st_nlink),
         int(metadata.st_size),
         int(metadata.st_mtime_ns),
-        int(metadata.st_ctime_ns),
+        int(metadata.st_birthtime_ns if os.name == "nt" else metadata.st_ctime_ns),
     )
 
 
