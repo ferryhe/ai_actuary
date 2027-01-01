@@ -1761,7 +1761,8 @@ def test_materialized_tree_denies_an_independent_consumer_identity(
             prefix = ["sudo", "-n", "-u", "nobody", "--"]
         else:
             pytest.skip("an independent low-privilege POSIX consumer is unavailable")
-        python = shutil.which("python3") or sys.executable
+        # The independent reader cannot traverse the runner's private uv environment.
+        python = shutil.which("python3", path=os.defpath) or shutil.which("python3") or sys.executable
 
         def run(code: str) -> int:
             return subprocess.run(
